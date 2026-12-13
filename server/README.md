@@ -24,6 +24,16 @@ Configuration:
 
 Never commit `.env` or use the example secret outside local development. Ensure the upload directory is persistent, private, backed up appropriately, and not mapped to a static web route. Local disk storage is for a single-instance deployment; multi-instance deployments should replace it with private object storage.
 
+## Provision the first administrator
+
+Administrator creation is intentionally not available through public registration. From the `server/` directory, set `MONGODB_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the environment (or in the ignored `.env` file). For example, after putting those values in `server/.env`, run:
+
+```sh
+npm run create-admin
+```
+
+`ADMIN_EMAIL` must be a valid email address and is normalized to lowercase. `ADMIN_PASSWORD` must be 10–128 characters, matching the public account password bounds. The script creates an account with the `administrator` role, using the existing User model's bcrypt save hook. If that email already belongs to an administrator, the command makes no changes; if it belongs to a student, the script refuses without promoting the account or changing credentials. Output never includes the password. Keep the environment secret out of shell history and logs; unset both administrator variables after provisioning.
+
 ## Authentication
 
 Register and log in using JSON. Include the returned bearer token in `Authorization: Bearer <token>` on protected routes. Public registration creates students only; administrator accounts must be provisioned by a trusted operator.
