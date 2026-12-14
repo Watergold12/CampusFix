@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, MapPin, Paperclip, Save, Send, ShieldCheck } f
 import { Link, useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import AttachmentUploader from '../components/AttachmentUploader'
+import CommentSection from '../components/CommentSection'
 import EmptyState from '../components/EmptyState'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingState from '../components/LoadingState'
@@ -140,6 +141,7 @@ export default function RequestDetailsPage() {
             {request.attachments?.length ? <div className="stored-attachments">{request.attachments.map((attachment) => <ProtectedImage key={attachment._id} requestId={id} attachment={attachment} admin={admin} />)}</div> : <p className="no-attachments">No photos attached to this request.</p>}
             {!admin && request.status === 'submitted' && <AttachmentUploader requestId={id} onUpload={addAttachments} />}
           </section>
+          <CommentSection requestId={id} admin={admin} />
         </div>
         <aside className="details-side-card"><span className="side-card-icon"><Send size={17} /></span><h2>Thanks for speaking up.</h2><p>Your report helps keep campus welcoming for everyone. The campus team will update the status as they make progress.</p><div className="side-card-status"><span className={`status-dot status-${request.status}`} />{statusNames[request.status] || request.status}</div></aside>
       </div>

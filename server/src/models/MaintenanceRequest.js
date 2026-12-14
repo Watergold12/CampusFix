@@ -1,7 +1,40 @@
 const mongoose = require('mongoose');
 
+const priorityHistorySchema = new mongoose.Schema(
+  {
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: () => new mongoose.Types.ObjectId(),
+    },
+    actor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    from: {
+      type: String,
+      enum: ['low', 'medium', 'high', 'urgent'],
+      required: true,
+    },
+    to: {
+      type: String,
+      enum: ['low', 'medium', 'high', 'urgent'],
+      required: true,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false },
+);
+
 const statusHistorySchema = new mongoose.Schema(
   {
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: () => new mongoose.Types.ObjectId(),
+    },
     actor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -93,6 +126,10 @@ const maintenanceRequestSchema = new mongoose.Schema(
     },
     statusHistory: {
       type: [statusHistorySchema],
+      default: [],
+    },
+    priorityHistory: {
+      type: [priorityHistorySchema],
       default: [],
     },
   },

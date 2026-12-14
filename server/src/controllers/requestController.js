@@ -1,4 +1,5 @@
 const MaintenanceRequest = require('../models/MaintenanceRequest');
+const notificationService = require('../services/notificationService');
 const ApiError = require('../utils/ApiError');
 
 function pageOptions(query) {
@@ -16,6 +17,7 @@ const requestController = {
       location: req.body.location,
       category: req.body.category,
     });
+    await notificationService.requestCreated(maintenanceRequest, req.user.id);
 
     return res.status(201).json({ data: { request: maintenanceRequest } });
   },

@@ -70,6 +70,32 @@ All `/api/v1/admin` routes require a valid administrator token. Request list sup
 | `GET` | `/api/v1/admin/requests/:id/attachments/:attachmentId` | Retrieve an attachment |
 | `GET` | `/api/v1/admin/dashboard/stats` | Total and grouped status/priority counts |
 
+## Request comments
+
+Students can read and comment on their own requests; administrators can read and comment on any existing request. The server records the authenticated author's ID and role, trims comment content (1–2000 characters), and returns comment lists newest-first with `page` (1–100000) and `pageSize` (1–100). The author response includes only the public name.
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/requests/:id/comments?page=1&pageSize=20` | Owner student | List comments |
+| `POST` | `/api/v1/requests/:id/comments` | Owner student | Add `{ "content": "..." }` |
+| `GET` | `/api/v1/admin/requests/:id/comments?page=1&pageSize=20` | Administrator | List comments |
+| `POST` | `/api/v1/admin/requests/:id/comments` | Administrator | Add `{ "content": "..." }` |
+
+## In-app notifications
+
+Notifications are stored in MongoDB with a recipient, request, actor, event type, message, event key, and nullable `readAt`. A unique `(recipient, eventKey)` index and `$setOnInsert` upserts make event delivery idempotent. Request creation notifies administrators; actual status or priority changes notify the request owner. For a student comment, all administrators, the different request owner, and previous distinct comment authors are notified. For an administrator comment, the owner and previous distinct comment authors are notified. The commenter is always excluded and recipient IDs are deduplicated.
+
+Every notification endpoint requires authentication and scopes its query/update to the current recipient; inaccessible IDs return `404`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/notifications?page=1&pageSize=20&unreadOnly=true` | List notifications; `unreadOnly` may be `true` or `false` |
+| `GET` | `/api/v1/notifications/unread-count` | Return `{ "data": { "unreadCount": 0 } }` |
+| `PATCH` | `/api/v1/notifications/:id/read` | Mark one owned notification as read |
+| `PATCH` | `/api/v1/notifications/read-all` | Mark all current user's unread notifications as read |
+
+Request/comment writes and notification upserts are separate database operations, not a transaction. If a notification write fails, the API reports an error; retrying the source event uses the same event key and does not create duplicates.
+
 ## Validation and errors
 
 Successful responses use a `data` object; paginated lists also include `pagination`. Errors use `{ "error": { "code": "...", "message": "...", "details": [] } }`. Invalid input returns `400`, absent/inaccessible records return `404`, unauthenticated requests return `401`, role denials return `403`, rate limits return `429`, conflicts return `409`, and oversized uploads return `413`. Error details contain safe field names and messages, not database or filesystem internals.

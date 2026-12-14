@@ -1,4 +1,5 @@
 const MaintenanceRequest = require('../models/MaintenanceRequest');
+const notificationService = require('../services/notificationService');
 const ApiError = require('../utils/ApiError');
 const { pageOptions } = require('./requestController');
 
@@ -45,24 +46,41 @@ const adminController = {
       return next(new ApiError(404, 'REQUEST_NOT_FOUND', 'Maintenance request not found'));
     }
 
+    let statusEvent;
+    let priorityEvent;
     if (req.body.status && req.body.status !== maintenanceRequest.status) {
       const allowed = allowedTransitions[maintenanceRequest.status] || [];
       if (!allowed.includes(req.body.status)) {
         return next(new ApiError(409, 'INVALID_STATUS_TRANSITION', 'This status transition is not allowed'));
       }
-      maintenanceRequest.statusHistory.push({
+      statusEvent = {
         actor: req.user.id,
         from: maintenanceRequest.status,
         to: req.body.status,
         note: req.body.note,
-      });
+      };
+      maintenanceRequest.statusHistory.push(statusEvent);
       maintenanceRequest.status = req.body.status;
     }
-    if (req.body.priority) {
+    if (req.body.priority && req.body.priority !== maintenanceRequest.priority) {
+      priorityEvent = {
+        actor: req.user.id,
+        from: maintenanceRequest.priority,
+        to: req.body.priority,
+      };
+      maintenanceRequest.priorityHistory.push(priorityEvent);
       maintenanceRequest.priority = req.body.priority;
     }
 
     await maintenanceRequest.save();
+    if (statusEvent) {
+      const savedEvent = maintenanceRequest.statusHistory[maintenanceRequest.statusHistory.length - 1];
+      await notificationService.statusChanged(maintenanceRequest, req.user.id, savedEvent || statusEvent);
+    }
+    if (priorityEvent) {
+      const savedEvent = maintenanceRequest.priorityHistory[maintenanceRequest.priorityHistory.length - 1];
+      await notificationService.priorityChanged(maintenanceRequest, req.user.id, savedEvent || priorityEvent);
+    }
     return res.status(200).json({ data: { request: maintenanceRequest } });
   },
 

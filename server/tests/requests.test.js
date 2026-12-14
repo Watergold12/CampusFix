@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const MaintenanceRequest = require('../src/models/MaintenanceRequest');
 const User = require('../src/models/User');
+const notificationService = require('../src/services/notificationService');
 const createApp = require('../src/app');
 
 jest.mock('../src/models/MaintenanceRequest', () => ({
@@ -17,6 +18,13 @@ jest.mock('../src/models/MaintenanceRequest', () => ({
 jest.mock('../src/models/User', () => ({
   findById: jest.fn(),
   findOne: jest.fn(),
+}));
+
+jest.mock('../src/services/notificationService', () => ({
+  requestCreated: jest.fn(),
+  statusChanged: jest.fn(),
+  priorityChanged: jest.fn(),
+  commentCreated: jest.fn(),
 }));
 
 const config = {
@@ -93,6 +101,7 @@ describe('maintenance request API', () => {
       location: 'Dorm A, room 12',
       category: 'Plumbing',
     });
+    expect(notificationService.requestCreated).toHaveBeenCalledWith(saved, studentId);
   });
 
   test('lists only the authenticated student’s requests with bounded pagination', async () => {
@@ -212,6 +221,7 @@ describe('administrator request workflows', () => {
       status: 'submitted',
       priority: 'medium',
       statusHistory: { push: jest.fn() },
+      priorityHistory: { push: jest.fn() },
       save: jest.fn().mockResolvedValue(undefined),
     };
     MaintenanceRequest.findById.mockResolvedValue(maintenanceRequest);
@@ -230,6 +240,16 @@ describe('administrator request workflows', () => {
       to: 'in_progress',
       note: 'Work assigned',
     });
+    expect(notificationService.statusChanged).toHaveBeenCalledWith(
+      maintenanceRequest,
+      adminId,
+      expect.objectContaining({ to: 'in_progress' }),
+    );
+    expect(notificationService.priorityChanged).toHaveBeenCalledWith(
+      maintenanceRequest,
+      adminId,
+      expect.objectContaining({ to: 'high' }),
+    );
     expect(maintenanceRequest.save).toHaveBeenCalled();
   });
 
