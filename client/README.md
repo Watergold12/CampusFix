@@ -1,16 +1,13 @@
-# React + Vite
+# CampusFix client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The responsive React client uses Vite, Tailwind CSS, React Router, Axios, and the authenticated `/api/v1` backend.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies with `npm install`, start the Vite server with `npm run dev`, and use `npm test`, `npm run lint`, and `npm run build` for verification. Set `VITE_API_URL` to override the API origin; the default is `http://localhost:5000/api/v1`.
 
-## React Compiler
+## Request discussion and notifications
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Request details display a paginated discussion. Students use the owner-scoped student comment API, while administrators use the administrator comment API. The client displays author, role, timestamp and content, and provides submission, loading, empty and retryable error states.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The shared application header includes an accessible notification bell with an unread count and a dropdown of recent items. Notifications link to the request using the current user's role-specific route; individual or all notifications can be marked as read. The bell refreshes its unread count every 30 seconds while the document is visible, and refreshes on window focus/visibility changes and when the dropdown opens. It pauses its interval work while the page is hidden and does not use a realtime connection.

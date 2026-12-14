@@ -3,8 +3,10 @@ const authenticate = require('../middleware/authenticate');
 const authorize = require('../middleware/authorize');
 const validateRequest = require('../middleware/validateRequest');
 const requestController = require('../controllers/requestController');
+const commentController = require('../controllers/commentController');
 const createAttachmentController = require('../controllers/attachmentController');
 const createImageUpload = require('../middleware/upload');
+const { createCommentValidators, listCommentValidators } = require('../validators/commentValidators');
 const {
   createRequestValidators,
   attachmentIdValidator,
@@ -22,6 +24,8 @@ function createRequestRoutes(config) {
 
   router.post('/', createRequestValidators, validateRequest, requestController.create);
   router.get('/', listRequestValidators, validateRequest, requestController.listMine);
+  router.get('/:id/comments', listCommentValidators, validateRequest, commentController.list);
+  router.post('/:id/comments', createCommentValidators, validateRequest, commentController.create);
   router.post(
     '/:id/attachments',
     requestIdValidator,

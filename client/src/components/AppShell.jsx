@@ -3,6 +3,7 @@ import { Activity, Building2, ClipboardList, LayoutDashboard, LogOut, Menu, Plus
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { homeForRole } from '../auth/authUtils'
+import NotificationBell from './NotificationBell'
 
 export default function AppShell({ children }) {
   const { user, signOut } = useAuth()
@@ -64,6 +65,7 @@ export default function AppShell({ children }) {
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <span className="topbar-context">{admin ? 'Administrator portal' : 'Student portal'}</span>
+          <NotificationBell admin={admin} />
           <div className="topbar-user">
             <span className="avatar">{(user?.name || 'U').slice(0, 1).toUpperCase()}</span>
             <span className="user-label"><strong>{user?.name}</strong><small>{admin ? 'Administrator' : 'Student'}</small></span>
